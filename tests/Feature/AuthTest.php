@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assignment;
+use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,7 +15,10 @@ class AuthTest extends TestCase
     public function test_login_screen_can_be_rendered(): void
     {
         $response = $this->get('/login');
-        $response->assertStatus(200);
+
+        $response->assertOk()
+            ->assertViewIs('auth.login')
+            ->assertSee('Masuk');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void
@@ -50,10 +55,31 @@ class AuthTest extends TestCase
 
     public function test_user_dashboard_page_loads_content(): void
     {
-        $user = User::factory()->create();
+        $mahasiswa = User::factory()->create([
+            'name' => 'Mahasiswa Dashboard',
+            'nim_nip' => '2026001',
+            'role' => 'mahasiswa',
+        ]);
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $course = Course::factory()->create([
+            'code' => 'DASH101',
+            'name' => 'Course Dashboard',
+            'lecturer_id' => $dosen->id,
+        ]);
+        $course->students()->attach($mahasiswa->id);
+        Assignment::factory()->create([
+            'course_id' => $course->id,
+            'title' => 'Tugas Dashboard',
+            'due_at' => now()->addDay(),
+        ]);
 
-        $response = $this->actingAs($user)->get('/dashboard');
+        $response = $this->actingAs($mahasiswa)->get('/dashboard');
 
-        $this->assertNotNull($response);
+        $response->assertOk()
+            ->assertViewIs('dashboard.mahasiswa')
+            ->assertSee('Mahasiswa Dashboard')
+            ->assertSee('DASH101')
+            ->assertSee('Course Dashboard')
+            ->assertSee('Tugas Dashboard');
     }
 }
