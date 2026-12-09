@@ -97,7 +97,11 @@
                         @endif
 
                         @can('delete', $material)
-                        <a href="{{ route('materials.destroy', $material) }}" onclick="return confirm('Hapus materi ini?')" class="text-red-600 text-xs hover:underline">Hapus</a>
+                        <form action="{{ route('materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-red-600 text-xs hover:underline">Hapus</button>
+                        </form>
                         @endcan
                     </div>
                 </div>
@@ -148,13 +152,13 @@
                 @forelse ($course->assignments as $assignment)
                 <div class="p-4 rounded-lg border border-gray-100 hover:border-gray-200 bg-gray-50/50 flex justify-between items-center">
                     <div>
-                        <a href="{{ route('assignments.show', [$course, $assignment]) }}" class="font-semibold text-gray-900 text-sm hover:text-blue-600">
+                        <a href="{{ route('assignments.show', $assignment) }}" class="font-semibold text-gray-900 text-sm hover:text-blue-600">
                             {{ $assignment->title }}
                         </a>
                         <p class="text-xs text-gray-500 mt-0.5">Deadline: {{ $assignment->due_at->format('d M Y H:i') }}</p>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <a href="{{ route('assignments.show', [$course, $assignment]) }}" class="px-3 py-1 bg-gray-200 text-gray-800 text-xs font-medium rounded-md hover:bg-gray-300">
+                        <a href="{{ route('assignments.show', $assignment) }}" class="px-3 py-1 bg-gray-200 text-gray-800 text-xs font-medium rounded-md hover:bg-gray-300">
                             Lihat Details
                         </a>
                     </div>
